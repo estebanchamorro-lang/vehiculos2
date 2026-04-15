@@ -1,0 +1,1744 @@
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<script src="https://unpkg.com/html5-qrcode"></script>
+
+<script>
+    (function() {
+        const isEditMode = window.location.href.includes('/edit/') || window.location.href.includes('/builder');
+        const style = document.createElement('style');
+        
+        if (!isEditMode) {
+            style.innerHTML = `
+                nav.navbar, #saltcorn-navbar, footer.page-footer, .card-header { display: none !important; }
+                html, body { margin: 0 !important; padding: 0 !important; width: 100% !important; height: 100% !important; background-color: #f8fafc !important; overflow: hidden !important; }
+                .container, .container-fluid, #page-inner-content { padding: 0 !important; margin: 0 !important; max-width: 100% !important; width: 100% !important; height: 100% !important; }
+                #g4s-app-root { position: fixed !important; inset: 0 !important; width: 100% !important; height: 100dvh !important; min-height: 100% !important; z-index: 50; }
+            `;
+        } else {
+            style.innerHTML = `
+                #g4s-app-root { position: relative !important; width: 100%; height: 700px; border: 4px dashed #cbd5e1; border-radius: 8px; margin: 20px 0; overflow: hidden; background-color: #f8fafc; z-index: 1; box-shadow: inset 0 0 20px rgba(0,0,0,0.05); }
+                #bottom-nav, .fab-group, .modal-overlay { position: absolute !important; }
+                #g4s-app-root::before { content: 'MODO EDICIÓN - VISTA PREVIA MÓVIL'; position: absolute; top: 0; left: 0; right: 0; background: #cbd5e1; color: #475569; font-size: 10px; font-weight: bold; text-align: center; padding: 2px; z-index: 100; }
+            `;
+        }
+        document.head.appendChild(style);
+    })();
+</script>
+
+<style>
+    /* ================= ESTILOS V6.5 (MODERN LOGOUT & ACCORDION) ================= */
+    #g4s-app-root {
+        --g4s-red: #c1272d;
+        --bg-main: #f8fafc;
+        font-family: 'Segoe UI', sans-serif;
+        background-color: var(--bg-main);
+        display: flex; flex-direction: column; overflow: hidden; position: relative; 
+    }
+
+    .app-layout { display: flex; flex: 1; overflow: hidden; position: relative; }
+
+    #scrollable-content {
+        flex: 1; overflow-y: auto; overflow-x: hidden;
+        -webkit-overflow-scrolling: touch; 
+        padding-bottom: 180px; 
+        background-color: #f8fafc;
+    }
+
+    #sidebar {
+        width: 260px; background: white; border-right: 1px solid #e2e8f0;
+        display: flex; flex-direction: column; flex-shrink: 0; z-index: 50; height: 100%;
+    }
+
+    #bottom-nav {
+        display: none; position: absolute; bottom: 0; left: 0; right: 0;
+        background: white; border-top: 1px solid #e2e8f0;
+        justify-content: space-around; align-items: flex-start;
+        height: auto; z-index: 9999; 
+        box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
+        padding-top: 10px; padding-bottom: max(65px, env(safe-area-inset-bottom)); 
+    }
+
+    .bottom-nav-item {
+        flex: 1; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; 
+        height: auto; color: #94a3b8; font-size: 10px; font-weight: 600;
+        cursor: pointer; transition: all 0.2s; margin-bottom: 5px;
+    }
+    .bottom-nav-item .material-icons { font-size: 26px; margin-bottom: 3px; }
+    .bottom-nav-item.active { color: var(--g4s-red); }
+    .bottom-nav-item.active .material-icons { transform: translateY(-2px); }
+
+    /* FAB SYSTEM */
+    .fab-group {
+        position: absolute; bottom: 140px; right: 20px; z-index: 1000;
+        display: none; flex-direction: column-reverse; align-items: center; gap: 12px;
+        margin-bottom: env(safe-area-inset-bottom);
+    }
+    .btn-fab {
+        width: 56px; height: 56px; border-radius: 50%;
+        background: var(--g4s-red); color: white;
+        display: flex; align-items: center; justify-content: center;
+        box-shadow: 0 4px 12px rgba(193, 39, 45, 0.5);
+        transition: all 0.2s; border: none; cursor: pointer;
+    }
+    .btn-fab:active { transform: scale(0.95); }
+    .btn-fab-mini {
+        width: 40px; height: 40px; border-radius: 50%;
+        background: white; color: #64748b;
+        display: flex; align-items: center; justify-content: center;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.15); border: 1px solid #e2e8f0;
+        transition: all 0.2s; margin-bottom: 5px;
+    }
+
+    /* RESPONSIVE */
+    .web-only { display: none !important; }
+    #sidebar { display: none; }
+    #bottom-nav { display: flex; }
+    .mobile-header { display: flex; }
+    
+    @media (min-width: 768px) {
+        #sidebar { display: flex; }
+        #bottom-nav { display: none; }
+        .fab-group { display: none !important; }
+        .web-only { display: flex !important; }
+        .mobile-only { display: none !important; }
+        .mobile-header { display: none; }
+        #scrollable-content { padding-bottom: 20px; }
+    }
+
+    #main-content { flex: 1; display: flex; flex-direction: column; background-color: #f8fafc; position: relative; overflow: hidden; }
+    
+    .nav-item { padding: 12px 24px; display: flex; align-items: center; color: #64748b; cursor: pointer; border-left: 4px solid transparent; font-size: 14px; transition: 0.2s; text-decoration: none; }
+    .nav-item:hover { background-color: #f1f5f9; }
+    .nav-item.active { background: #fff1f2; color: var(--g4s-red); border-left-color: var(--g4s-red); font-weight: 600; }
+    
+    .btn-g4s { background: linear-gradient(135deg, #c1272d 0%, #a01f24 100%); color: white; border-radius: 8px; font-weight: 600; transition: all 0.3s ease; border: none; box-shadow: 0 4px 6px rgba(193, 39, 45, 0.2); }
+    .btn-g4s:hover { transform: translateY(-1px); box-shadow: 0 8px 12px rgba(193, 39, 45, 0.25); }
+
+    .btn-tipo { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px; border: 1px solid #e2e8f0; border-radius: 12px; background: white; color: #64748b; transition: all 0.2s; cursor: pointer; }
+    .btn-tipo.selected { border-color: var(--g4s-red); background: #fef2f2; color: var(--g4s-red); font-weight: 600; box-shadow: 0 2px 4px rgba(193, 39, 45, 0.05); }
+
+    .table-scroll { background: white; border-radius: 12px; border: 1px solid #e2e8f0; overflow-x: auto; margin-bottom: 20px; }
+    .g4s-table { width: 100%; border-collapse: collapse; min-width: 600px; }
+    .g4s-table thead th { background: #f8fafc; color: #475569; font-size: 11px; font-weight: 700; text-transform: uppercase; padding: 12px 16px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    .g4s-table tbody td { padding: 12px 16px; font-size: 13px; color: #334155; border-bottom: 1px solid #f1f5f9; white-space: nowrap; }
+
+    .fixed-top-section { background-color: #f8fafc; z-index: 30; padding-bottom: 10px; flex-shrink: 0; }
+    #loader { position: absolute; inset: 0; background: rgba(255,255,255,0.98); z-index: 500; display: flex; align-items: center; justify-content: center; flex-direction: column; }
+    .hidden { display: none !important; }
+    
+    /* MODAL OVERLAY */
+    .modal-overlay { 
+        position: fixed; inset: 0; 
+        z-index: 11000; 
+        background: rgba(0,0,0,0.85); 
+        display: flex; flex-direction: column; align-items: center; justify-content: center; 
+        backdrop-filter: blur(4px); 
+    }
+    
+    /* ZOOM MODAL SPECIFIC */
+    #modal-zoom { z-index: 12000; background: black; }
+</style>
+
+<div id="g4s-app-root">
+    <div id="loader">
+        <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-red-600 mb-4"></div>
+        <p class="text-xs font-bold text-gray-500 uppercase tracking-widest" data-i18n="connecting">Conectando...</p>
+    </div>
+
+    <header class="mobile-header bg-white border-b px-4 py-3 flex justify-between items-center z-40 shadow-sm shrink-0 h-[60px]">
+      <div class="flex items-center gap-3">
+          <div class="bg-red-50 p-1.5 rounded-lg">
+             <span class="material-icons text-red-600 text-xl">directions_car</span>
+          </div>
+          <div class="flex flex-col justify-center">
+              <span class="text-[10px] font-bold text-gray-400 leading-tight">APP0002</span>
+              <span class="text-sm font-bold text-slate-800 leading-tight" data-i18n="appTitle">Control Vehicular</span>
+          </div>
+      </div>
+      <button onclick="recargarDatos()" class="p-2 text-gray-400 hover:text-red-600 active:bg-gray-100 rounded-full"><span class="material-icons text-xl">refresh</span></button>
+    </header>
+
+    <div class="app-layout">
+        <aside id="sidebar">
+            <div class="p-6 border-b border-gray-100">
+                <div class="mb-2 mt-2">
+                    <span class="inline-block bg-gray-100 text-gray-400 text-[10px] font-bold px-2 py-0.5 rounded mb-2 tracking-wider">APP0002</span>
+                    <h1 class="text-xl font-black text-slate-800 leading-tight uppercase" data-i18n="appTitleBr">Control de<br>Vehículos</h1>
+                </div>
+            </div>
+            <nav class="mt-4 px-2 space-y-1">
+                <div onclick="navegar('inicio', this)" class="nav-item active rounded-lg" data-target="inicio"><span class="material-icons text-[20px] mr-3">directions_car</span> <span data-i18n="navInSite">En Sitio</span></div>
+                <div onclick="navegar('nuevo', this)" class="nav-item rounded-lg" data-target="nuevo"><span class="material-icons text-[20px] mr-3">add_circle</span> <span data-i18n="navNew">Nuevo Registro</span></div>
+                <div onclick="navegar('historico', this)" class="nav-item rounded-lg" data-target="historico"><span class="material-icons text-[20px] mr-3">history</span> <span data-i18n="navHistory">Historial</span></div>
+
+                <div onclick="navegar('bi', this)" class="nav-item rounded-lg" data-target="bi">
+                    <span class="material-icons text-[20px] mr-3">analytics</span> Dashboard
+                </div>
+            </nav>
+            <div class="p-4 border-t border-gray-100 mt-auto bg-gray-50">
+                <div onclick="toggleUserMenu()" class="flex items-center cursor-pointer justify-between group select-none">
+                    <div class="flex items-center">
+                        <div class="w-8 h-8 rounded-full bg-white border border-gray-200 flex items-center justify-center text-gray-400 mr-3">
+                            <span class="material-icons text-sm">person</span>
+                        </div>
+                        <div class="overflow-hidden">
+                            <p id="user-display" class="text-xs text-slate-700 font-bold truncate">Usuario</p>
+                            <div id="network-status" class="flex items-center text-[10px] font-bold text-green-600">
+                                <span class="w-1.5 h-1.5 rounded-full bg-green-500 mr-1.5"></span> <span data-i18n="online">En línea</span>
+                            </div>
+                        </div>
+                    </div>
+                    <span id="user-menu-icon" class="material-icons text-gray-400 text-sm transition-transform duration-300 group-hover:text-red-600">expand_less</span>
+                </div>
+                
+                <div id="user-menu-content" class="hidden mt-3 space-y-1 border-t border-gray-200 pt-2 transition-all">
+                     <button onclick="confirmarLogout()" class="w-full text-left px-2 py-2 text-xs font-bold text-gray-600 hover:bg-red-50 hover:text-red-600 rounded flex items-center gap-2 transition-colors">
+                        <span class="material-icons text-sm">logout</span> <span data-i18n="logout">Cerrar Sesión</span>
+                     </button>
+                </div>
+            </div>
+        </aside>
+
+        <main id="main-content">
+            <div class="fixed-top-section">
+                <div id="sync-status-bar" class="hidden bg-blue-50 border-b border-blue-100 px-6 py-2 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-blue-100 text-blue-600 p-1 rounded-full"><span class="material-icons text-sm animate-spin">sync</span></div>
+                        <div><p class="text-[10px] font-bold text-blue-800 uppercase" data-i18n="syncing">Sincronizando</p></div>
+                    </div>
+                    <span id="sync-count" class="bg-blue-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">0</span>
+                </div>
+                
+                <div id="mobile-search-bar" class="px-3 pt-3 md:hidden">
+                    <div class="relative w-full shadow-sm">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400"><span class="material-icons text-sm">search</span></span>
+                        <input type="text" id="globalMobileSearch" onkeyup="manejarBusquedaGlobal(this.value)" class="w-full py-2.5 pl-9 pr-9 text-sm text-gray-700 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-100" placeholder="Buscar placa, QR..." data-i18n="searchPlaceholder">
+                        <button onclick="iniciarEscanerBusqueda('globalMobileSearch')" class="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-red-600"><span class="material-icons text-lg">qr_code_scanner</span></button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="scrollable-content" class="p-3 md:p-8 max-w-7xl mx-auto font-sans w-full">
+                
+                <section id="sec-inicio" class="g4s-section">
+                    <div id="info-sede-container" class="hidden mb-4 bg-white border border-slate-200 rounded-lg p-3 shadow-sm border-l-4 border-l-red-600 flex flex-row items-center justify-between gap-3 sticky top-0 z-20">
+                          <div class="flex items-center gap-3 min-w-0">
+                             <div class="bg-red-50 p-2 rounded-full shrink-0">
+                                 <span class="material-icons text-red-600 text-base">location_on</span>
+                             </div>
+                             <div class="min-w-0">
+                                 <p class="text-[9px] text-slate-400 font-bold uppercase tracking-wider leading-none mb-0.5" data-i18n="currLocation">Ubicación Actual</p>
+                                 <h3 id="info-sede-lbl" class="text-sm font-bold text-slate-800 truncate leading-tight">-- / --</h3>
+                             </div>
+                          </div>
+                          <button onclick="navegar('nuevo')" class="text-[10px] font-bold text-red-600 bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded transition-colors whitespace-nowrap" data-i18n="changeBtn">CAMBIAR</button>
+                    </div>
+
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 gap-3">
+                        <h2 class="text-lg md:text-2xl font-bold text-slate-800 tracking-tight hidden md:block" data-i18n="vehiclesInSite">Vehículos en Sitio</h2>
+                        <div class="flex gap-2 w-full md:w-auto items-center">
+                            <button onclick="navegar('nuevo')" class="web-only bg-red-600 text-white px-4 py-2 rounded-lg text-xs font-bold uppercase hover:bg-red-700 transition-colors shadow-sm items-center gap-2 shrink-0"><span class="material-icons text-base">add</span> <span data-i18n="newBtn">Nuevo</span></button>
+                            <div class="relative flex-grow flex items-center w-full md:w-64 web-only">
+                                <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400"><span class="material-icons text-sm">search</span></span>
+                                <input type="text" id="filtroTablaDesktop" onkeyup="filtrarTabla('tabla-body', 'filtroTablaDesktop')" class="w-full py-2 pl-9 pr-9 text-sm text-gray-700 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-100 shadow-sm" placeholder="Buscar..." data-i18n="searchPlaceholder">
+                                <button onclick="iniciarEscanerBusqueda('filtroTablaDesktop')" class="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-red-600"><span class="material-icons text-lg">qr_code_scanner</span></button>
+                            </div>
+                            <button onclick="recargarDatos()" class="web-only bg-white border border-gray-200 p-2 rounded-lg text-gray-500 hover:text-red-600"><span class="material-icons">refresh</span></button>
+                        </div>
+                    </div>
+
+                    <div class="table-scroll">
+                        <table class="g4s-table">
+                            <thead>
+                                <tr>
+                                    <th class="w-24 text-center" data-i18n="thActions">Acciones</th> 
+                                    <th data-i18n="thTime">Hora</th>
+                                    <th data-i18n="thPlate">Placa</th>
+                                    <th data-i18n="thQR">QR</th>
+                                    <th data-i18n="thType">Tipo</th>
+                                    <th data-i18n="thDriver">Conductor</th>
+                                    <th data-i18n="thObs">Obs</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-body"></tbody>
+                        </table>
+                        <div id="empty-state" class="hidden p-10 text-center text-gray-400 text-sm italic" data-i18n="noVehicles">No hay vehículos en sitio.</div>
+                    </div>
+                    <div class="h-32 md:hidden"></div>
+                </section>
+
+                <section id="sec-nuevo" class="g4s-section hidden">
+                    <div class="max-w-2xl mx-auto bg-white rounded-xl shadow-sm border border-slate-200 p-5 md:p-8 pb-10">
+                        <h2 class="text-lg md:text-xl font-bold mb-6 text-slate-800 border-b pb-2" data-i18n="newEntryTitle">Registrar Nuevo Ingreso</h2>
+                        <form id="form-ingreso" onsubmit="enviarFormulario(event)" class="space-y-5">
+                            <div class="bg-gray-50 p-3 rounded border border-gray-200">
+                                <label class="text-[10px] font-bold text-gray-500 uppercase block mb-1" data-i18n="lblOfficer">Oficial Reporta</label>
+                                <input type="text" id="f-ods" readonly data-server-email="{{ user.email }}" class="w-full bg-transparent font-bold text-slate-700 text-sm outline-none" value="Detectando...">
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="text-[10px] font-bold text-gray-500 mb-1 block uppercase" data-i18n="lblCustomer">Cliente</label>
+                                    <select id="f-cliente" onchange="onChangeCliente(this.value)" required class="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm outline-none"><option value="">Cargando...</option></select>
+                                </div>
+                                <div>
+                                    <label class="text-[10px] font-bold text-gray-500 mb-1 block uppercase" data-i18n="lblSite">Sede</label>
+                                    <select id="f-site" onchange="onChangeSite(this.value)" required disabled class="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm outline-none disabled:bg-gray-100"><option value="">--</option></select>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="text-[10px] font-bold text-gray-500 mb-1 block uppercase" data-i18n="lblQR">Identificador QR</label>
+                                    <div class="relative">
+                                        <input type="text" id="f-qr" onchange="autocompletar('QR', this.value)" class="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm outline-none uppercase font-mono" placeholder="Opcional" data-i18n="optional">
+                                        <span class="absolute right-3 top-2.5 text-gray-400 cursor-pointer" onclick="iniciarEscanerBusqueda('f-qr')"><span class="material-icons text-lg">qr_code_scanner</span></span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="text-[10px] font-bold text-gray-500 mb-1 block uppercase"><span data-i18n="lblPlate">Placa Vehículo</span> <span class="text-red-500">*</span></label>
+                                    <input type="text" id="f-placa" onchange="autocompletar('PLACA', this.value)" required class="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm outline-none uppercase font-mono tracking-wider text-center text-lg font-bold" placeholder="--- ---" maxlength="10">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="text-[10px] font-bold text-gray-500 mb-2 block uppercase tracking-wide"><span data-i18n="lblVehType">Tipo de Vehículo</span> <span class="text-red-500">*</span></label>
+                                <div class="grid grid-cols-4 gap-2">
+                                    <button type="button" data-val="AUTOMOVIL" onclick="seleccionarTipo('AUTOMOVIL', this)" class="btn-tipo group"><span class="material-icons group-hover:text-red-500">directions_car</span><span class="text-[10px] md:text-xs font-bold uppercase" data-i18n="typeCar">Carro</span></button>
+                                    <button type="button" data-val="MOTO" onclick="seleccionarTipo('MOTO', this)" class="btn-tipo group"><span class="material-icons group-hover:text-red-500">two_wheeler</span><span class="text-[10px] md:text-xs font-bold uppercase" data-i18n="typeMoto">Moto</span></button>
+                                    <button type="button" data-val="BICICLETA" onclick="seleccionarTipo('BICICLETA', this)" class="btn-tipo group"><span class="material-icons group-hover:text-red-500">pedal_bike</span><span class="text-[10px] md:text-xs font-bold uppercase" data-i18n="typeBike">Bici</span></button>
+                                    <button type="button" data-val="OTRO" onclick="seleccionarTipo('OTRO', this)" class="btn-tipo group"><span class="material-icons group-hover:text-red-500">add_circle_outline</span><span class="text-[10px] md:text-xs font-bold uppercase" data-i18n="typeOther">Otro</span></button>
+                                </div>
+                                <input type="hidden" id="f-tipo" required>
+                                
+                                <div id="div-otro-vehiculo" class="hidden mt-3 bg-red-50 p-2 rounded border border-red-100">
+                                    <label class="text-[10px] font-bold text-red-700 mb-1 block uppercase" data-i18n="lblWhich">¿Cuál?</label>
+                                    <input type="text" id="f-otro-vehiculo" class="w-full p-2 bg-white border border-red-200 rounded text-sm outline-none text-red-900 font-bold placeholder-red-300" placeholder="Especifique tipo..." data-i18n="specifyType">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="text-[10px] font-bold text-gray-500 mb-1 block uppercase" data-i18n="lblID">Cédula</label>
+                                    <input type="text" id="f-cedula" class="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm outline-none uppercase">
+                                </div>
+                                <div>
+                                    <label class="text-[10px] font-bold text-gray-500 mb-1 block uppercase" data-i18n="lblDriver">Conductor</label>
+                                    <input type="text" id="f-persona" required class="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm outline-none uppercase font-semibold">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="text-[10px] font-bold text-gray-500 mb-2 block uppercase tracking-wide"><span data-i18n="lblPhotoVeh">FOTO VEHÍCULO</span> <span class="text-red-500">*</span></label>
+                                <div onclick="solicitarFoto()" class="w-full border-2 border-dashed border-gray-300 rounded-lg p-6 text-center cursor-pointer hover:bg-gray-50 hover:border-red-300 transition-all group active:scale-95">
+                                    <div id="placeholder-foto">
+                                        <span class="material-icons text-3xl text-gray-300 group-hover:text-red-400 mb-2">add_a_photo</span>
+                                        <p class="text-xs text-gray-400 font-bold" data-i18n="tapCapture">Tocar para capturar</p>
+                                    </div>
+                                    <img id="preview-foto" class="hidden max-h-48 mx-auto rounded-lg shadow-md object-cover">
+                                    <input type="file" id="input-foto" accept="image/*" capture="environment" class="hidden" onchange="procesarFoto(this)">
+                                </div>
+                            </div>
+                            
+                            <div><label class="text-[10px] font-bold text-gray-500 mb-1 block uppercase" data-i18n="lblObs">Observaciones</label><textarea id="f-obs" rows="2" class="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm outline-none"></textarea></div>
+                            <input type="hidden" id="f-gps" value="0,0">
+                            
+                            <div class="h-48 md:hidden"></div>
+                            
+                            <div class="web-only flex gap-3 pt-4">
+                                <button type="button" onclick="cancelarFormulario()" class="flex-1 p-3 font-bold text-gray-500 border border-gray-200 rounded-lg uppercase text-xs hover:bg-gray-50" data-i18n="cancelBtn">Cancelar</button>
+                                <button id="btn-submit-ingreso" type="submit" class="flex-1 btn-g4s p-3 uppercase text-xs shadow-lg" data-i18n="saveEntryBtn">Guardar Ingreso</button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+
+                <section id="sec-historico" class="g4s-section hidden">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+                        <h2 class="text-xl md:text-2xl font-bold text-slate-800 tracking-tight hidden md:block" data-i18n="navHistory">Historial</h2>
+                        <div class="flex items-center bg-white p-2 rounded-lg border border-gray-200 shadow-sm w-full md:w-auto relative web-only">
+                             <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400"><span class="material-icons text-sm">search</span></span>
+                             <input type="text" id="filtroHistorialDesktop" onkeyup="filtrarTabla('tabla-historico-body', 'filtroHistorialDesktop')" class="pl-9 pr-3 py-1 text-xs border-none outline-none text-slate-600 w-full md:w-64 font-bold bg-transparent" placeholder="Buscar por placa..." data-i18n="searchHistoryPlaceholder">
+                        </div>
+                    </div>
+                    <div class="table-scroll">
+                        <table class="g4s-table">
+                            <thead>
+                                <tr>
+                                    <th class="w-16" data-i18n="thView">Ver</th>
+                                    <th data-i18n="thDate">Fecha</th>
+                                    <th data-i18n="thPlate">Placa</th>
+                                    <th data-i18n="thType">Tipo</th>
+                                    <th data-i18n="thDriver">Conductor</th>
+                                    <th data-i18n="thStatus">Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-historico-body"></tbody>
+                        </table>
+                        <div id="empty-historico" class="hidden p-10 text-center text-gray-400 text-sm italic" data-i18n="noHistory">Sin registros históricos.</div>
+                    </div>
+                    <div class="h-32 md:hidden"></div>
+                </section>
+
+<section id="sec-bi" class="g4s-section hidden h-full flex flex-col">
+    <div class="mb-4">
+        <h2 class="text-xl md:text-2xl font-bold text-slate-800 tracking-tight" data-i18n="indicatorsTitle">Indicadores</h2>
+        <p class="text-xs text-gray-500" data-i18n="indicatorsSub">Vista de reporte vehicular</p>
+    </div>
+    
+    <div class="flex-1 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden relative min-h-[70vh]">
+        <iframe 
+            src="https://tz1-apps.g4s.com/view/prueba_vehiculos_BI" 
+            class="absolute inset-0 w-full h-full border-none"
+            allowfullscreen 
+            loading="lazy">
+        </iframe>
+    </div>
+    <div class="h-24 md:hidden shrink-0"></div>
+</section>
+            </div>
+        </main>
+    </div>
+
+    <div id="fab-group-inicio" class="fab-group mobile-only">
+        <button onclick="focoBusqueda('globalMobileSearch')" class="btn-fab-mini"><span class="material-icons">search</span></button>
+        <button onclick="iniciarEscanerBusqueda('globalMobileSearch')" class="btn-fab-mini"><span class="material-icons">qr_code_scanner</span></button>
+        <button onclick="navegar('nuevo')" class="btn-fab"><span class="material-icons">add</span></button>
+    </div>
+    
+    <div id="fab-group-nuevo" class="fab-group mobile-only">
+        <button onclick="document.getElementById('btn-submit-ingreso').click()" class="btn-fab"><span class="material-icons">save</span></button>
+    </div>
+    
+    <div id="fab-group-historico" class="fab-group mobile-only">
+        <button onclick="focoBusqueda('globalMobileSearch')" class="btn-fab-mini"><span class="material-icons">search</span></button>
+        <button onclick="iniciarEscanerBusqueda('globalMobileSearch')" class="btn-fab-mini"><span class="material-icons">qr_code_scanner</span></button>
+    </div>
+
+    <nav id="bottom-nav">
+        <div onclick="navegar('inicio', this)" class="bottom-nav-item active" data-target="inicio"><span class="material-icons">directions_car</span><span data-i18n="navInSite">En Sitio</span></div>
+        <div onclick="navegar('nuevo', this)" class="bottom-nav-item" data-target="nuevo"><span class="material-icons">add_circle</span><span data-i18n="newBtn">Nuevo</span></div>
+        <div onclick="navegar('historico', this)" class="bottom-nav-item" data-target="historico"><span class="material-icons">history</span><span data-i18n="navHistory">Historial</span></div>
+
+<div onclick="navegar('bi', this)" class="bottom-nav-item" data-target="bi">
+    <span class="material-icons">analytics</span><span>BI</span>
+</div>
+    </nav>
+
+    <div id="modal-logout" class="modal-overlay hidden">
+        <div class="bg-white rounded-xl shadow-2xl p-6 w-11/12 max-w-sm text-center">
+            <div class="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center mx-auto mb-4">
+                <span class="material-icons text-3xl text-red-600">power_settings_new</span>
+            </div>
+            <h3 class="text-lg font-black text-slate-800 mb-2" data-i18n="logoutTitle">¿Cerrar Sesión?</h3>
+            <p class="text-xs text-gray-500 mb-6 font-medium" data-i18n="logoutDesc">Estás a punto de salir de la aplicación. Deberás ingresar tus credenciales nuevamente.</p>
+            <div class="flex gap-3">
+                <button onclick="cerrarModal('modal-logout')" class="flex-1 py-3 border border-gray-200 rounded-xl text-xs font-bold text-gray-500 hover:bg-gray-50 uppercase tracking-wide transition-colors" data-i18n="cancelBtn">Cancelar</button>
+                <button onclick="realizarLogout()" class="flex-1 py-3 bg-red-600 text-white rounded-xl text-xs font-bold hover:bg-red-700 shadow-lg shadow-red-200 uppercase tracking-wide transition-colors" data-i18n="yesLogout">Sí, Salir</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-salida" class="modal-overlay hidden">
+        <div class="bg-white rounded-xl shadow-2xl w-11/12 max-w-sm max-h-[90vh] flex flex-col">
+            <div class="bg-slate-800 p-3 flex justify-between items-center shrink-0 rounded-t-xl">
+                <span class="text-white font-bold text-xs uppercase" data-i18n="regExitTitle">Registrar Salida</span>
+                <button onclick="cerrarModal('modal-salida')" class="text-white"><span class="material-icons">close</span></button>
+            </div>
+            
+            <div class="overflow-y-auto flex-1">
+                <div class="relative bg-black w-full h-40 flex items-center justify-center shrink-0 group cursor-pointer" onclick="abrirZoom(document.getElementById('salida-foto').src)">
+                    <img id="salida-foto" class="w-full h-full object-contain" alt="Foto Vehículo">
+                    <div class="absolute inset-0 bg-black/20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                        <span class="material-icons text-white text-3xl">zoom_in</span>
+                    </div>
+                </div>
+
+                <div class="p-4 space-y-3">
+                    <div class="text-center border-b pb-2">
+                        <h2 id="salida-placa" class="text-2xl font-black text-slate-800 tracking-tight leading-none">---</h2>
+                        <div class="flex justify-center gap-2 mt-1 flex-wrap">
+                             <p id="salida-persona" class="text-xs text-gray-500 font-bold uppercase truncate max-w-[150px]">---</p>
+                             <p id="salida-cedula" class="text-xs text-slate-600 font-bold font-mono">CC: ---</p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <strong class="block text-gray-400 mb-0.5 uppercase text-[9px]" data-i18n="obsIn">Observaciones Entrada</strong>
+                        <p id="salida-obs-in" class="p-1.5 bg-yellow-50 text-yellow-900 rounded border border-yellow-100 text-xs font-medium leading-tight break-words whitespace-pre-wrap max-h-24 overflow-y-auto">---</p>
+                    </div>
+
+                    <div>
+                        <strong class="block text-gray-400 mb-0.5 uppercase text-[9px]" data-i18n="obsOut">Observaciones Salida</strong>
+                        <textarea id="modal-obs" rows="2" class="w-full p-2 border border-gray-200 rounded-lg text-sm outline-none focus:ring-2 focus:ring-red-100" placeholder="Observaciones..." data-i18n="obsPlaceholder"></textarea>
+                    </div>
+
+                    <div class="flex gap-2 pt-1 pb-1">
+                        <button onclick="cerrarModal('modal-salida')" class="flex-1 py-2.5 border border-gray-200 rounded-lg text-xs font-bold text-gray-500 hover:bg-gray-50 uppercase" data-i18n="cancelBtn">Cancelar</button>
+                        <button onclick="ejecutarSalida()" class="flex-1 py-2.5 btn-g4s text-white rounded-lg text-xs font-bold uppercase shadow-lg" data-i18n="confirmBtn">Confirmar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="scanner-container" class="modal-overlay hidden">
+        <div class="bg-white p-4 rounded-xl w-11/12 max-w-sm">
+            <div class="flex justify-between mb-2">
+                <h3 class="font-bold" data-i18n="scanTitle">Escanear</h3>
+                <button onclick="detenerEscaner()"><span class="material-icons text-gray-400">close</span></button>
+            </div>
+            <div id="reader" class="rounded overflow-hidden"></div>
+        </div>
+    </div>
+
+    <div id="camera-modal" class="modal-overlay hidden">
+        <div class="bg-white p-4 rounded-xl w-11/12 max-w-lg">
+            <div class="flex justify-between mb-2 items-center">
+                <h3 class="font-bold" data-i18n="cameraTitle">Captura de Foto</h3>
+                <button onclick="detenerCamara()" class="text-gray-500"><span class="material-icons">close</span></button>
+            </div>
+            <div class="relative bg-black rounded overflow-hidden aspect-video">
+                <video id="camera-stream" autoplay playsinline class="w-full h-full object-cover"></video>
+            </div>
+            <div class="flex justify-center mt-4">
+                <button onclick="capturarFotoPC()" class="bg-red-600 text-white p-4 rounded-full shadow-lg hover:bg-red-700 active:scale-95 transition-transform"><span class="material-icons text-2xl">camera_alt</span></button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="modal-zoom" class="fixed inset-0 z-[12000] bg-black hidden flex flex-col">
+        <div class="flex justify-between items-center p-4 bg-black/50 absolute top-0 left-0 right-0 z-10 backdrop-blur-sm">
+            <span class="text-white font-bold text-sm uppercase" data-i18n="zoomTitle">Vista Detallada</span>
+            <div class="flex gap-4 items-center">
+                 <button onclick="zoomImagen(-0.5)" class="text-white hover:text-gray-300"><span class="material-icons text-3xl">remove_circle_outline</span></button>
+                 <button onclick="zoomImagen(0.5)" class="text-white hover:text-gray-300"><span class="material-icons text-3xl">add_circle_outline</span></button>
+                 <button onclick="cerrarModal('modal-zoom')" class="text-white ml-2 hover:text-red-400"><span class="material-icons text-3xl">close</span></button>
+            </div>
+        </div>
+        <div class="flex-1 overflow-auto flex items-center justify-center p-4 touch-pan-x touch-pan-y" id="zoom-container">
+            <img id="zoom-img" class="transition-all duration-200" style="max-width: none; width: 100%; height: 100%; object-fit: contain;">
+        </div>
+    </div>
+
+<div id="modal-detalle" class="hidden fixed inset-0 z-[1100] bg-slate-900/90 backdrop-blur-sm flex flex-col items-center justify-center animate-view">
+    
+    <div class="bg-white rounded-2xl shadow-2xl w-[95%] md:max-w-md max-h-[90vh] flex flex-col overflow-hidden relative">
+        
+        <div class="bg-white border-b border-gray-100 px-4 py-3 shrink-0 flex justify-between items-center z-20">
+            <h3 class="text-slate-800 font-black text-sm uppercase tracking-wide flex items-center gap-2">
+                <span class="material-icons text-red-600 text-lg">info</span> <span data-i18n="detailTitle">Detalle Vehículo</span>
+            </h3>
+            <button onclick="cerrarModal('modal-detalle')" class="bg-gray-50 text-gray-400 hover:text-red-600 p-1.5 rounded-full transition-colors active:bg-gray-200">
+                <span class="material-icons text-xl">close</span>
+            </button>
+        </div>
+
+        <div class="overflow-y-auto p-0 flex-1 bg-white relative">
+            
+            <div class="relative w-full h-44 bg-gray-100 flex items-center justify-center overflow-hidden group cursor-pointer"
+                 onclick="abrirZoom(document.getElementById('detalle-foto').src)">
+                
+                <img id="detalle-foto" src="" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+                
+                <div id="detalle-foto-placeholder" class="hidden flex flex-col items-center text-gray-400 pointer-events-none">
+                    <span class="material-icons text-4xl mb-1">no_photography</span>
+                    <span class="text-[10px] font-bold uppercase" data-i18n="noEvidence">Sin Evidencia</span>
+                </div>
+
+                <div class="absolute inset-0 bg-black/10 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                    <span class="material-icons text-white text-4xl drop-shadow-md">zoom_in</span>
+                </div>
+
+                <div class="absolute bottom-2 left-3 pointer-events-none">
+                    <span id="detalle-estado" class="px-3 py-1 rounded-full text-[10px] font-black uppercase shadow-md bg-white border border-gray-100 text-slate-700">---</span>
+                </div>
+            </div>
+
+            <div class="px-5 py-4 space-y-4">
+                
+                <div class="flex flex-col items-center border-b border-gray-50 pb-3">
+                    <h2 id="detalle-placa" class="text-4xl font-black text-slate-800 tracking-tighter leading-none">---</h2>
+                    <div class="flex items-center gap-2 mt-1">
+                        <p id="detalle-persona" class="text-xs font-bold text-gray-500 uppercase tracking-wide">---</p>
+                        <span class="text-gray-300">•</span>
+                        <p id="detalle-cedula" class="text-[11px] font-mono font-bold text-slate-400">---</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-gray-50 p-2.5 rounded-xl border border-gray-100">
+                        <p class="text-[9px] text-gray-400 font-bold uppercase mb-0.5" data-i18n="lblLocation">Ubicación</p>
+                        <p id="detalle-sede" class="text-xs font-bold text-slate-700 leading-tight truncate">---</p>
+                    </div>
+                    <div class="bg-blue-50/50 p-2.5 rounded-xl border border-blue-100">
+                        <p class="text-[9px] text-blue-400 font-bold uppercase mb-0.5" data-i18n="lblEntry">Ingreso</p>
+                        <p id="detalle-fecha-in" class="text-xs font-bold text-blue-900 leading-tight">---</p>
+                    </div>
+                    
+                    <div id="wrapper-salida-info" class="col-span-2 grid grid-cols-2 gap-3 hidden">
+                        <div class="bg-red-50/50 p-2.5 rounded-xl border border-red-100">
+                            <p class="text-[9px] text-red-400 font-bold uppercase mb-0.5" data-i18n="lblExit">Salida</p>
+                            <p id="detalle-fecha-out" class="text-xs font-bold text-red-900 leading-tight">---</p>
+                        </div>
+                        <div class="bg-gray-50 p-2.5 rounded-xl border border-gray-100 text-right">
+                            <p class="text-[9px] text-gray-400 font-bold uppercase mb-0.5" data-i18n="lblDuration">Duración</p>
+                            <p id="detalle-duracion" class="text-xs font-bold text-slate-700 leading-tight">---</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <div>
+                        <div class="flex items-center gap-1 mb-1">
+                            <span class="material-icons text-[12px] text-blue-500">login</span>
+                            <strong class="text-gray-400 text-[9px] uppercase" data-i18n="obsIn">Observación Entrada</strong>
+                        </div>
+                        <div class="bg-blue-50 p-3 rounded-xl border border-blue-100">
+                            <p id="detalle-obs-in" class="text-xs text-blue-900 leading-snug break-words whitespace-pre-wrap max-h-24 overflow-y-auto">---</p>
+                        </div>
+                    </div>
+                    
+                    <div id="wrapper-obs-salida" class="hidden">
+                        <div class="flex items-center gap-1 mb-1">
+                            <span class="material-icons text-[12px] text-orange-500">logout</span>
+                            <strong class="text-gray-400 text-[9px] uppercase" data-i18n="obsOut">Observación Salida</strong>
+                        </div>
+                        <div class="bg-orange-50 p-3 rounded-xl border border-orange-100">
+                            <p id="detalle-obs-out" class="text-xs text-orange-900 leading-snug break-words whitespace-pre-wrap max-h-24 overflow-y-auto">---</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="h-2"></div>
+            </div>
+        </div>
+
+        <div id="panel-accion-salida" class="bg-white border-t border-gray-100 p-3 shrink-0 z-30 hidden">
+            <div class="flex gap-2 items-center">
+                <div class="relative flex-1">
+                    <textarea id="obs-salida-unificado" rows="1" class="w-full pl-3 pr-3 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:bg-white focus:border-red-500 focus:ring-2 focus:ring-red-50 outline-none transition-all resize-none" placeholder="Escribir novedad..." data-i18n="writeNovelty"></textarea>
+                </div>
+                
+                <button onclick="confirmarSalidaUnificada()" class="bg-slate-900 text-white px-5 h-[46px] rounded-xl shadow-lg shadow-slate-200 active:scale-95 transition-transform flex flex-col items-center justify-center shrink-0 min-w-[70px]">
+                    <span class="material-icons text-xl mb-0.5">logout</span>
+                    <span class="text-[9px] font-bold uppercase tracking-wider" data-i18n="lblExit">Salida</span>
+                </button>
+            </div>
+        </div>
+        
+    </div>
+</div>
+
+    
+    <div id="modal-toast" class="fixed bottom-40 md:bottom-6 right-6 z-[10000] hidden transform transition-all duration-300 translate-y-10 opacity-0">
+        <div class="bg-slate-800 text-white px-5 py-3 rounded-lg shadow-2xl flex items-center gap-3 min-w-[300px]">
+            <div id="toast-icon" class="text-green-400 flex items-center justify-center"><span class="material-icons">check_circle</span></div>
+            <div><h4 id="toast-title" class="font-bold text-sm uppercase" data-i18n="notification">Notificación</h4><p id="toast-msg" class="text-xs text-slate-300">Mensaje</p></div>
+        </div>
+    </div>
+
+
+<div id="modal-alerta-duplicado" class="hidden fixed inset-0 z-[9000] bg-red-600/95 backdrop-blur-sm flex flex-col items-center justify-center p-6 animate-view">
+    <div class="bg-white rounded-2xl p-6 shadow-2xl max-w-sm w-full text-center">
+        <div class="w-20 h-20 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <span class="material-icons text-5xl text-red-600">block</span>
+        </div>
+        
+        <h2 class="text-2xl font-black text-slate-800 uppercase mb-2" data-i18n="waitTitle">¡Espera un momento!</h2>
+        <p class="text-sm font-bold text-gray-500 mb-6">
+            <span data-i18n="dupMsg1">El vehículo</span> <span id="lbl-placa-duplicada" class="text-red-600 text-lg font-black">---</span> <span data-i18n="dupMsg2">YA ESTÁ ADENTRO.</span>
+            <br><br>
+            <span data-i18n="dupMsg3">No puedes ingresarlo dos veces.</span>
+        </p>
+
+        <div class="flex flex-col gap-3">
+            <button id="btn-ir-salida" onclick="" class="w-full bg-slate-800 text-white p-4 rounded-xl font-bold uppercase shadow-lg text-sm active:scale-95 transition-transform" data-i18n="dupExitBtn">
+                Darle Salida Ahora
+            </button>
+            <button onclick="cerrarAlertaDuplicado()" class="w-full bg-white border-2 border-gray-200 text-gray-500 p-3 rounded-xl font-bold uppercase text-xs active:bg-gray-50" data-i18n="dupFixBtn">
+                Corregir Placa
+            </button>
+        </div>
+    </div>
+</div>
+
+
+    <div id="modal-alerta-duplicado" class="hidden fixed inset-0 z-[9000] bg-red-600/95 backdrop-blur-sm flex flex-col items-center justify-center p-6 animate-view">
+    <div class="bg-white rounded-2xl p-6 shadow-2xl max-w-sm w-full text-center">
+        <div class="w-20 h-20 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <span class="material-icons text-5xl text-red-600">block</span>
+        </div>
+        
+        <h2 class="text-2xl font-black text-slate-800 uppercase mb-2">¡Alto ahí!</h2>
+        <p class="text-sm font-bold text-gray-500 mb-6">
+            El vehículo <span id="lbl-placa-duplicada" class="text-red-600 text-lg font-black">---</span> YA ESTÁ ADENTRO.
+            <br><br>
+            No puedes ingresarlo dos veces.
+        </p>
+
+        <div class="flex flex-col gap-3">
+            <button id="btn-ir-salida" onclick="" class="w-full bg-slate-800 text-white p-4 rounded-xl font-bold uppercase shadow-lg text-sm active:scale-95 transition-transform">
+                Darle Salida Ahora
+            </button>
+            <button onclick="cerrarAlertaDuplicado()" class="w-full bg-white border-2 border-gray-200 text-gray-500 p-3 rounded-xl font-bold uppercase text-xs active:bg-gray-50">
+                Corregir Placa
+            </button>
+        </div>
+    </div>
+</div>
+
+    
+</div>
+
+<script>
+// ================= TRADUCCIONES =================
+const translations = {
+    es: {
+        appTitle: "Control Vehicular", appTitleBr: "Control de<br>Vehículos", connecting: "Conectando...", navInSite: "En Sitio", navNew: "Nuevo Registro", navHistory: "Historial", online: "En línea", logout: "Cerrar Sesión", syncing: "Sincronizando", searchPlaceholder: "Buscar placa, QR...", searchHistoryPlaceholder: "Buscar por placa...", currLocation: "Ubicación Actual", changeBtn: "CAMBIAR", vehiclesInSite: "Vehículos en Sitio", newBtn: "Nuevo", thActions: "Acciones", thTime: "Hora", thPlate: "Placa", thQR: "QR", thType: "Tipo", thDriver: "Conductor", thObs: "Obs", thView: "Ver", thDate: "Fecha", thStatus: "Estado", noVehicles: "No hay vehículos en sitio.", noHistory: "Sin registros históricos.", newEntryTitle: "Registrar Nuevo Ingreso", lblOfficer: "Oficial Reporta", lblCustomer: "Cliente", lblSite: "Sede", lblQR: "Identificador QR", optional: "Opcional", lblPlate: "Placa Vehículo", lblVehType: "Tipo de Vehículo", typeCar: "Carro", typeMoto: "Moto", typeBike: "Bici", typeOther: "Otro", lblWhich: "¿Cuál?", specifyType: "Especifique tipo...", lblID: "Cédula", lblDriver: "Conductor", lblPhotoVeh: "FOTO VEHÍCULO", tapCapture: "Tocar para capturar", lblObs: "Observaciones", cancelBtn: "Cancelar", saveEntryBtn: "Guardar Ingreso", indicatorsTitle: "Indicadores", indicatorsSub: "Vista de reporte vehicular", logoutTitle: "¿Cerrar Sesión?", logoutDesc: "Estás a punto de salir de la aplicación. Deberás ingresar tus credenciales nuevamente.", yesLogout: "Sí, Salir", regExitTitle: "Registrar Salida", obsIn: "Observaciones Entrada", obsOut: "Observaciones Salida", obsPlaceholder: "Observaciones...", confirmBtn: "Confirmar", scanTitle: "Escanear", cameraTitle: "Captura de Foto", zoomTitle: "Vista Detallada", detailTitle: "Detalle Vehículo", noEvidence: "Sin Evidencia", lblLocation: "Ubicación", lblEntry: "Ingreso", lblExit: "Salida", lblDuration: "Duración", writeNovelty: "Escribir novedad...", notification: "Notificación", waitTitle: "¡Espera un momento!", dupMsg1: "El vehículo", dupMsg2: "YA ESTÁ ADENTRO.", dupMsg3: "No puedes ingresarlo dos veces.", dupExitBtn: "Darle Salida Ahora", dupFixBtn: "Corregir Placa", loadingConfig: "Cargando Configuración...", syncSite: "Sincronizando Sede...", selectCustomer: "Seleccione Cliente", selectSite: "Seleccione Sede", changingSite: "Cambiando de Sede...", errLoadSite: "No se pudieron cargar los datos de la sede.", errAlreadyIn: "Este vehículo ya ingresó y no ha registrado salida.", success: "Éxito", info: "Información", error: "Error", saved: "Registro Guardado", exitReg: "Salida Registrada", exitSuccess: "Salida Exitosa", vehRemoved: "Vehículo retirado", dataPreloaded: "Datos del vehículo precargados.", infoExtracted: "Información extraída y clasificada"
+    },
+    en: {
+        appTitle: "Vehicle Control", appTitleBr: "Vehicle<br>Control", connecting: "Connecting...", navInSite: "On Site", navNew: "New Record", navHistory: "History", online: "Online", logout: "Log Out", syncing: "Syncing", searchPlaceholder: "Search plate, QR...", searchHistoryPlaceholder: "Search by plate...", currLocation: "Current Location", changeBtn: "CHANGE", vehiclesInSite: "Vehicles On Site", newBtn: "New", thActions: "Actions", thTime: "Time", thPlate: "Plate", thQR: "QR", thType: "Type", thDriver: "Driver", thObs: "Obs", thView: "View", thDate: "Date", thStatus: "Status", noVehicles: "No vehicles on site.", noHistory: "No history records.", newEntryTitle: "Register New Entry", lblOfficer: "Reporting Officer", lblCustomer: "Customer", lblSite: "Site", lblQR: "QR Identifier", optional: "Optional", lblPlate: "Vehicle Plate", lblVehType: "Vehicle Type", typeCar: "Car", typeMoto: "Motorcycle", typeBike: "Bike", typeOther: "Other", lblWhich: "Which?", specifyType: "Specify type...", lblID: "ID Number", lblDriver: "Driver", lblPhotoVeh: "VEHICLE PHOTO", tapCapture: "Tap to capture", lblObs: "Observations", cancelBtn: "Cancel", saveEntryBtn: "Save Entry", indicatorsTitle: "Indicators", indicatorsSub: "Vehicle report view", logoutTitle: "Log Out?", logoutDesc: "You are about to exit the application. You will need to enter your credentials again.", yesLogout: "Yes, Exit", regExitTitle: "Register Exit", obsIn: "Entry Observations", obsOut: "Exit Observations", obsPlaceholder: "Observations...", confirmBtn: "Confirm", scanTitle: "Scan", cameraTitle: "Photo Capture", zoomTitle: "Detailed View", detailTitle: "Vehicle Detail", noEvidence: "No Evidence", lblLocation: "Location", lblEntry: "Entry", lblExit: "Exit", lblDuration: "Duration", writeNovelty: "Write novelty...", notification: "Notification", waitTitle: "Wait a moment!", dupMsg1: "The vehicle", dupMsg2: "IS ALREADY INSIDE.", dupMsg3: "You cannot enter it twice.", dupExitBtn: "Register Exit Now", dupFixBtn: "Fix Plate", loadingConfig: "Loading Config...", syncSite: "Syncing Site...", selectCustomer: "Select Customer", selectSite: "Select Site", changingSite: "Changing Site...", errLoadSite: "Could not load site data.", errAlreadyIn: "This vehicle has already entered and has not registered an exit.", success: "Success", info: "Information", error: "Error", saved: "Record Saved", exitReg: "Exit Registered", exitSuccess: "Exit Successful", vehRemoved: "Vehicle removed", dataPreloaded: "Vehicle data preloaded.", infoExtracted: "Information extracted and classified"
+    },
+    pt: {
+        appTitle: "Controle Veicular", appTitleBr: "Controle de<br>Veículos", connecting: "Conectando...", navInSite: "No Local", navNew: "Novo Registro", navHistory: "Histórico", online: "Online", logout: "Sair", syncing: "Sincronizando", searchPlaceholder: "Buscar placa, QR...", searchHistoryPlaceholder: "Buscar por placa...", currLocation: "Localização Atual", changeBtn: "MUDAR", vehiclesInSite: "Veículos no Local", newBtn: "Novo", thActions: "Ações", thTime: "Hora", thPlate: "Placa", thQR: "QR", thType: "Tipo", thDriver: "Motorista", thObs: "Obs", thView: "Ver", thDate: "Data", thStatus: "Status", noVehicles: "Nenhum veículo no local.", noHistory: "Sem registros históricos.", newEntryTitle: "Registrar Nova Entrada", lblOfficer: "Oficial Relatando", lblCustomer: "Cliente", lblSite: "Sede", lblQR: "Identificador QR", optional: "Opcional", lblPlate: "Placa do Veículo", lblVehType: "Tipo de Veículo", typeCar: "Carro", typeMoto: "Moto", typeBike: "Bicicleta", typeOther: "Outro", lblWhich: "Qual?", specifyType: "Especifique o tipo...", lblID: "Identidade", lblDriver: "Motorista", lblPhotoVeh: "FOTO VEÍCULO", tapCapture: "Toque para capturar", lblObs: "Observações", cancelBtn: "Cancelar", saveEntryBtn: "Salvar Entrada", indicatorsTitle: "Indicadores", indicatorsSub: "Visualização do relatório veicular", logoutTitle: "Sair?", logoutDesc: "Você está prestes a sair do aplicativo. Você precisará inserir suas credenciais novamente.", yesLogout: "Sim, Sair", regExitTitle: "Registrar Saída", obsIn: "Observações de Entrada", obsOut: "Observações de Saída", obsPlaceholder: "Observações...", confirmBtn: "Confirmar", scanTitle: "Escanear", cameraTitle: "Captura de Foto", zoomTitle: "Visualização Detalhada", detailTitle: "Detalhe do Veículo", noEvidence: "Sem Evidência", lblLocation: "Localização", lblEntry: "Entrada", lblExit: "Saída", lblDuration: "Duração", writeNovelty: "Escrever novidade...", notification: "Notificação", waitTitle: "Espere um momento!", dupMsg1: "O veículo", dupMsg2: "JÁ ESTÁ DENTRO.", dupMsg3: "Você não pode inseri-lo duas vezes.", dupExitBtn: "Registrar Saída Agora", dupFixBtn: "Corrigir Placa", loadingConfig: "Carregando Configuração...", syncSite: "Sincronizando Sede...", selectCustomer: "Selecione o Cliente", selectSite: "Selecione a Sede", changingSite: "Mudando de Sede...", errLoadSite: "Não foi possível carregar os dados da sede.", errAlreadyIn: "Este veículo já entrou e não registrou saída.", success: "Sucesso", info: "Informação", error: "Erro", saved: "Registro Salvo", exitReg: "Saída Registrada", exitSuccess: "Saída Bem-sucedida", vehRemoved: "Veículo retirado", dataPreloaded: "Dados do veículo pré-carregados.", infoExtracted: "Informação extraída e classificada"
+    }
+};
+
+let currentLang = 'es'; 
+let currentUserEmail = '';
+
+const _T = (key) => translations[currentLang][key] || key;
+
+const updateInterfaceLanguage = () => {
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (key) {
+            if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') el.placeholder = _T(key);
+            else el.innerHTML = _T(key);
+        }
+    });
+}
+
+// --- PEGAR EN TUS SCRIPTS ---
+
+window.mostrarAlertaDuplicado = function(placa, idRegistro) {
+    if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+    document.getElementById('f-placa').blur();
+    document.getElementById('lbl-placa-duplicada').innerText = placa;
+    const btnSalida = document.getElementById('btn-ir-salida');
+    btnSalida.onclick = function() {
+        cerrarAlertaDuplicado();
+        abrirModalSalida(idRegistro); 
+    };
+    document.getElementById('modal-alerta-duplicado').classList.remove('hidden');
+}
+
+window.cerrarAlertaDuplicado = function() {
+    document.getElementById('modal-alerta-duplicado').classList.add('hidden');
+    const inputPlaca = document.getElementById('f-placa');
+    inputPlaca.value = "";
+    inputPlaca.focus();
+}
+
+{
+    // ================= CONFIGURACIÓN =================
+    var API_ROUTES = {
+        VEHICULOS: '/api/tb002_003_pulse_app0002_cntrl_vehicular',
+        CLIENTES: '/api/tb002_001_pulse_customersV2', 
+        SEDES: '/api/tb002_002_pulse_sitesV2',
+        USERS: '/api/users'
+    };
+    var vehiculosData = [], catalogos = { clientes: [], sites: [] };
+    var fotoBase64 = "", salidaPendienteId = null, colaSincronizacion = [], isSyncing = false;
+    var html5QrCode = null, inputDestinoEscaneo = null;
+    var cameraStream = null;
+    var currentZoom = 1;
+
+    // ================= INICIO =================
+window.iniciarApp = async function() {
+    const VERSION_APP = "6.9.1"; 
+    if (localStorage.getItem('APP_VERSION') !== VERSION_APP) {
+        localStorage.clear(); 
+        localStorage.setItem('APP_VERSION', VERSION_APP);
+        console.log("Caché limpiado: Versión " + VERSION_APP);
+    }
+
+    try {
+        const stored = localStorage.getItem('G4S_SYNC_QUEUE_VEH');
+        colaSincronizacion = stored ? JSON.parse(stored) : [];
+        actualizarUICola();
+
+        window.addEventListener('online', () => { 
+            procesarColaSincronizacion(); 
+        });
+
+        await cargarDatosAPI();
+        await detectarIdiomaUsuario(); // <-- Autodetección de idioma aquí
+        
+        navegar('inicio');
+        
+        setTimeout(() => {
+            const loader = document.getElementById('loader');
+            if(loader) loader.classList.add('hidden');
+        }, 500);
+
+    } catch (e) {
+        console.error("Error al iniciar la App:", e);
+        const loader = document.getElementById('loader');
+        if(loader) loader.classList.add('hidden');
+    }
+};
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', window.iniciarApp);
+} else {
+    window.iniciarApp();
+}    // ================= NAVEGACIÓN =================
+    const _navegarOriginal = window.navegar;
+    window.navegar = function(vista, el) {
+        document.querySelectorAll('.g4s-section').forEach(s => s.classList.add('hidden'));
+        const sec = document.getElementById('sec-' + vista);
+        if(sec) sec.classList.remove('hidden');
+
+        const scrollContainer = document.getElementById('scrollable-content');
+        if(scrollContainer) scrollContainer.scrollTop = 0;
+
+        document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+        if(el && el.classList.contains('nav-item')) el.classList.add('active');
+        else {
+            const sideItem = document.querySelector(`#sidebar .nav-item[data-target="${vista}"]`);
+            if(sideItem) sideItem.classList.add('active');
+        }
+
+        document.querySelectorAll('.bottom-nav-item').forEach(i => {
+            i.classList.remove('active'); i.style.color = '#94a3b8';
+        });
+        const bottomItem = document.querySelector(`#bottom-nav .bottom-nav-item[data-target="${vista}"]`);
+        if(bottomItem) { bottomItem.classList.add('active'); bottomItem.style.color = '#c1272d'; }
+
+        // FABS
+        document.querySelectorAll('.fab-group').forEach(f => f.style.display = 'none');
+        if (window.innerWidth < 768) {
+            const currentFab = document.getElementById('fab-group-' + vista);
+            if(currentFab) currentFab.style.display = 'flex';
+        }
+        
+        // Search Bar Mobile
+        const searchBar = document.getElementById('mobile-search-bar');
+        if(searchBar) {
+            if(vista === 'inicio' || vista === 'historico') {
+                searchBar.classList.remove('hidden');
+                document.getElementById('globalMobileSearch').placeholder = vista === 'inicio' ? _T('searchPlaceholder') : _T('searchHistoryPlaceholder');
+                document.getElementById('globalMobileSearch').value = ''; 
+            } else {
+                searchBar.classList.add('hidden');
+            }
+        }
+
+        if(vista === 'nuevo') obtenerGPS();
+    };
+
+    // ================= LOGICA UI =================
+    window.manejarBusquedaGlobal = function(val) {
+        if(!document.getElementById('sec-inicio').classList.contains('hidden')) {
+             filtrarTabla('tabla-body', 'globalMobileSearch');
+        } else if(!document.getElementById('sec-historico').classList.contains('hidden')) {
+             filtrarTabla('tabla-historico-body', 'globalMobileSearch');
+        }
+    }
+
+    window.toggleUserMenu = function() {
+        const menu = document.getElementById('user-menu-content');
+        const icon = document.getElementById('user-menu-icon');
+        menu.classList.toggle('hidden');
+        if (menu.classList.contains('hidden')) {
+            icon.style.transform = 'rotate(0deg)';
+        } else {
+            icon.style.transform = 'rotate(180deg)';
+        }
+    }
+
+    window.confirmarLogout = function() {
+        document.getElementById('modal-logout').classList.remove('hidden');
+    }
+
+    window.realizarLogout = function() {
+        window.location.href = '/auth/logout';
+    }
+
+
+    async function fetchConTimeout(resource, options = {}) {
+        const { timeout = 60000 } = options;
+        const controller = new AbortController();
+        const id = setTimeout(() => controller.abort(), timeout);
+        try {
+            const response = await fetch(resource, { ...options, signal: controller.signal });
+            clearTimeout(id);
+            return response;
+        } catch (error) {
+            clearTimeout(id);
+            throw error;
+        }
+    }
+
+    async function cargarDatosAPI() {
+        const loaderMsg = document.querySelector('#loader p'); 
+        
+        try {
+            if(loaderMsg) loaderMsg.innerText = _T('loadingConfig');
+            
+            const [c, s] = await Promise.all([
+                fetch(API_ROUTES.CLIENTES).then(r => r.json()),
+                fetch(API_ROUTES.SEDES).then(r => r.json())
+            ]);
+
+            catalogos.clientes = c.success || c || [];
+            catalogos.sites = s.success || s || [];
+            
+            llenarSelects(); 
+
+            if(loaderMsg) loaderMsg.innerText = _T('syncSite');
+
+            const lastSite = localStorage.getItem('G4S_LAST_SITE_ID');
+            let urlVehiculos = API_ROUTES.VEHICULOS;
+            
+            if (lastSite) urlVehiculos += `?site_id=${lastSite}`;
+
+            const v = await fetchConTimeout(urlVehiculos, { timeout: 30000 })
+                .then(r => {
+                    if(!r.ok) throw new Error('Error al cargar vehículos');
+                    return r.json();
+                });
+
+            vehiculosData = v.success || v || [];
+            vehiculosData.sort((a,b) => new Date(b.datetime||0) - new Date(a.datetime||0));
+            
+            renderizarTablas();
+            actualizarLabelSede();
+
+            document.getElementById('loader').classList.add('hidden');
+
+        } catch(e) { 
+            console.error("Error:", e);
+            document.getElementById('loader').classList.add('hidden');
+            mostrarToast(_T('info'), 'Carga completada (Parcial)', 'success');
+        }
+    }
+
+    function llenSelect(id, data, valField, txtField, labelDef) {
+        const el = document.getElementById(id);
+        if(!el) return;
+        el.innerHTML = `<option value="">${labelDef}</option>`;
+        data.forEach(x => {
+            const opt = document.createElement('option');
+            opt.value = x[valField]; opt.text = x[txtField];
+            el.appendChild(opt);
+        });
+    }
+
+function llenarSelects() {
+        catalogos.clientes.sort((a,b)=> (a.customername||'').localeCompare(b.customername||''));
+        llenSelect('f-cliente', catalogos.clientes, 'id', 'customername', _T('selectCustomer'));
+        
+        const lastCli = localStorage.getItem('G4S_LAST_CLIENT_ID');
+        if(lastCli) {
+            document.getElementById('f-cliente').value = lastCli;
+            window.onChangeCliente(lastCli);
+        }
+    }
+
+window.onChangeCliente = function(val) {
+        localStorage.setItem('G4S_LAST_CLIENT_ID', val);
+        
+        const valNum = parseInt(val);
+        const sites = catalogos.sites.filter(s => {
+            let sCustId = s.customerid;
+            if (sCustId && typeof sCustId === 'object') sCustId = sCustId.id;
+            return parseInt(sCustId) === valNum;
+        });
+
+        const selSite = document.getElementById('f-site');
+        selSite.disabled = sites.length === 0;
+        
+        llenSelect('f-site', sites, 'id', 'sitename', _T('selectSite'));
+        
+        const lastSite = localStorage.getItem('G4S_LAST_SITE_ID');
+        
+        if(lastSite && sites.find(s => String(s.id) === String(lastSite))) {
+            selSite.value = lastSite;
+            window.onChangeSite(lastSite); 
+        } else {
+            localStorage.removeItem('G4S_LAST_SITE_ID');
+            renderizarTablas();
+            actualizarLabelSede();
+        }
+    }
+
+   window.onChangeSite = async function(val) {
+        localStorage.setItem('G4S_LAST_SITE_ID', val);
+        
+        const loader = document.getElementById('loader');
+        const loaderMsg = document.querySelector('#loader p');
+        loader.classList.remove('hidden');
+        if(loaderMsg) loaderMsg.innerText = _T('changingSite');
+
+        try {
+            let url = API_ROUTES.VEHICULOS;
+            if(val) url += `?site_id=${val}`;
+
+            const response = await fetch(url);
+            const data = await response.json();
+            
+            vehiculosData = data.success || data || [];
+            vehiculosData.sort((a,b) => new Date(b.datetime||0) - new Date(a.datetime||0));
+
+            renderizarTablas();
+            actualizarLabelSede();
+
+        } catch(e) {
+            console.error(e);
+            mostrarToast(_T('error'), _T('errLoadSite'), 'error');
+        } finally {
+            loader.classList.add('hidden');
+        }
+    }
+
+    function actualizarLabelSede() {
+        const c = catalogos.clientes.find(x => x.id == localStorage.getItem('G4S_LAST_CLIENT_ID'));
+        const s = catalogos.sites.find(x => x.id == localStorage.getItem('G4S_LAST_SITE_ID'));
+        if(c && s) {
+            document.getElementById('info-sede-lbl').innerText = `${c.customername} / ${s.sitename}`;
+            document.getElementById('info-sede-container').classList.remove('hidden');
+        } else {
+            document.getElementById('info-sede-container').classList.add('hidden');
+        }
+    }
+    
+    function renderizarTablas() {
+        const cli = localStorage.getItem('G4S_LAST_CLIENT_ID');
+        const sit = localStorage.getItem('G4S_LAST_SITE_ID');
+        
+        const dataFiltrada = vehiculosData.filter(v => 
+            (!cli || v.cliente_id == cli) && (!sit || v.site_id == sit)
+        );
+
+        const tBody = document.getElementById('tabla-body');
+        const activos = dataFiltrada.filter(x => x.estado === 'ACTIVO');
+        const pendientes = colaSincronizacion.filter(x => x.tipo === 'CREATE').map(x => ({...x.payload, id:'TEMP', is_pending:true}));
+        const listaActivos = [...pendientes, ...activos];
+
+        tBody.innerHTML = '';
+        document.getElementById('empty-state').classList.toggle('hidden', listaActivos.length > 0);
+        
+        listaActivos.forEach(r => {
+            const time = r.datetime ? new Date(r.datetime).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) : '--:--';
+            const tr = document.createElement('tr');
+
+    const icono = r.estado === 'ACTIVO' ? 'edit_square' : 'visibility';
+    const colorBtn = r.estado === 'ACTIVO' ? 'text-gray-600 bg-blue-50' : 'text-gray-400 bg-gray-50';
+
+const btnAccion = `
+    <button onclick="verDetalle('${r.id}')" class="${colorBtn} w-9 h-9 mx-auto p-0 grid place-items-center transition-transform active:scale-95">
+        <span class="material-icons text-[20px] leading-none">${icono}</span>
+    </button>
+`;
+            tr.innerHTML = `
+                <td class="w-16 text-center p-2">${btnAccion}</td>
+                <td>${time}</td>
+                <td class="font-bold text-slate-800 pointer" onclick="verDetalle('${r.id}')">${r.placa_vehiculo}</td>
+                <td class="text-xs font-mono text-gray-500">${r.uuid || '--'}</td>
+                <td class="text-xs text-slate-500">${r.tipo_vehiculo}</td>
+                <td class="text-xs uppercase truncate max-w-[80px]">${r.persona_que_ingresa}</td>
+                <td class="text-xs italic text-gray-400 truncate max-w-[100px]">${r.observaciones_ingreso||''}</td>
+            `;
+            tBody.appendChild(tr);
+        });
+
+        const tBodyH = document.getElementById('tabla-historico-body');
+        tBodyH.innerHTML = '';
+        document.getElementById('empty-historico').classList.toggle('hidden', dataFiltrada.length > 0);
+        
+        dataFiltrada.slice(0, 50).forEach(r => {
+             const date = r.datetime ? new Date(r.datetime).toLocaleDateString() : '--';
+             const tr = document.createElement('tr');
+             tr.innerHTML = `
+                <td class="text-center"><button onclick="verDetalle('${r.id}')"><span class="material-icons text-gray-400 text-sm">visibility</span></button></td>
+                <td class="text-xs">${date}</td>
+                <td class="font-bold text-xs">${r.placa_vehiculo}</td>
+                <td class="text-[10px] uppercase">${r.tipo_vehiculo}</td>
+                <td class="text-xs truncate max-w-[80px]">${r.persona_que_ingresa}</td>
+                <td class="text-center"><span class="${r.estado === 'ACTIVO' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-500'} px-2 py-0.5 rounded text-[10px] font-bold">${r.estado}</span></td>
+             `;
+             tBodyH.appendChild(tr);
+        });
+    }
+
+    window.filtrarTabla = function(tableId, inputId) {
+        const input = document.getElementById(inputId);
+        const filter = input.value.toUpperCase();
+        const tbody = document.getElementById(tableId);
+        const tr = tbody.getElementsByTagName("tr");
+        for (let i = 0; i < tr.length; i++) {
+            const tdArray = tr[i].getElementsByTagName("td");
+            let found = false;
+            for(let j=0; j<tdArray.length; j++){
+                if (tdArray[j]) {
+                    if (tdArray[j].textContent.toUpperCase().indexOf(filter) > -1) {
+                        found = true;
+                        break;
+                    }
+                }       
+            }
+            tr[i].style.display = found ? "" : "none";
+        }
+    }
+
+    window.enviarFormulario = function(e) {
+        e.preventDefault();
+        
+        const placa = document.getElementById('f-placa').value.toUpperCase().trim();
+        const dup = vehiculosData.find(v => v.placa_vehiculo === placa && v.estado === 'ACTIVO');
+        
+        if(dup) return mostrarToast(_T('error'), _T('errAlreadyIn'), 'error');
+
+        const payload = {
+            uniqueid: 'G4S-'+Date.now(),
+            datetime: new Date().toISOString(),
+            placa_vehiculo: placa,
+            tipo_vehiculo: document.getElementById('f-tipo').value,
+            otro_vehiculo: document.getElementById('f-otro-vehiculo').value,
+            persona_que_ingresa: document.getElementById('f-persona').value.toUpperCase(),
+            cedula_conductor: document.getElementById('f-cedula').value,
+            oficial_reporte: document.getElementById('f-ods').value,
+            observaciones_ingreso: document.getElementById('f-obs').value,
+            cliente_id: parseInt(document.getElementById('f-cliente').value),
+            site_id: parseInt(document.getElementById('f-site').value),
+            uuid: document.getElementById('f-qr').value,
+            gps: document.getElementById('f-gps').value,
+            registro_fotografico: fotoBase64,
+            estado: 'ACTIVO'
+        };
+
+        agregarACola('CREATE', payload);
+        cancelarFormulario();
+        mostrarToast(_T('success'), _T('saved'), 'success');
+        navegar('inicio');
+    }
+
+    window.ejecutarSalida = function() {
+        if(!salidaPendienteId) return;
+        agregarACola('UPDATE', {
+            id: salidaPendienteId,
+            obs: document.getElementById('modal-obs').value,
+            oficial_reporte_salida: document.getElementById('f-ods').value
+        });
+        cerrarModal('modal-salida');
+        mostrarToast(_T('success'), _T('exitReg'), 'success');
+    }
+
+    window.seleccionarTipo = function(val, btn) {
+        document.getElementById('f-tipo').value = val;
+        document.querySelectorAll('.btn-tipo').forEach(b => b.classList.remove('selected'));
+        if (btn) btn.classList.add('selected');
+
+        const divOtro = document.getElementById('div-otro-vehiculo');
+        const inputOtro = document.getElementById('f-otro-vehiculo');
+        if (val === 'OTRO') {
+            divOtro.classList.remove('hidden');
+            inputOtro.required = true;
+            setTimeout(() => inputOtro.focus(), 100);
+        } else {
+            divOtro.classList.add('hidden');
+            inputOtro.required = false;
+            inputOtro.value = ''; 
+        }
+    }
+
+    window.solicitarFoto = function() {
+        if(window.innerWidth < 768) {
+            document.getElementById('input-foto').click();
+        } else {
+            document.getElementById('camera-modal').classList.remove('hidden');
+            startCamera();
+        }
+    }
+
+    window.startCamera = async function() {
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+            cameraStream = stream;
+            document.getElementById('camera-stream').srcObject = stream;
+        } catch(e) {
+            alert('No se pudo acceder a la cámara. Usando archivo...');
+            detenerCamara();
+            document.getElementById('input-foto').click();
+        }
+    }
+
+    window.detenerCamara = function() {
+        if (cameraStream) {
+            cameraStream.getTracks().forEach(track => track.stop());
+            cameraStream = null;
+        }
+        document.getElementById('camera-modal').classList.add('hidden');
+    }
+
+    window.capturarFotoPC = function() {
+        const video = document.getElementById('camera-stream');
+        const canvas = document.createElement('canvas');
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(video, 0, 0);
+        
+        fotoBase64 = canvas.toDataURL("image/jpeg", 0.7);
+        document.getElementById('preview-foto').src = fotoBase64;
+        document.getElementById('preview-foto').classList.remove('hidden');
+        document.getElementById('placeholder-foto').classList.add('hidden');
+        
+        detenerCamara();
+    }
+
+    window.procesarFoto = function(input) {
+        if(input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext("2d");
+                    const scale = 800 / img.width;
+                    canvas.width = 800; canvas.height = img.height * scale;
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    fotoBase64 = canvas.toDataURL("image/jpeg", 0.6);
+                    document.getElementById('preview-foto').src = fotoBase64;
+                    document.getElementById('preview-foto').classList.remove('hidden');
+                    document.getElementById('placeholder-foto').classList.add('hidden');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+let vehiculoSeleccionadoId = null;
+
+window.verDetalle = function(id) {
+    const reg = vehiculosData.find(v => String(v.id) === String(id));
+    if(!reg) return;
+
+    vehiculoSeleccionadoId = id; 
+
+    const setTxt = (eid, val) => { const el = document.getElementById(eid); if(el) el.innerText = val || '---'; };
+    
+    setTxt('detalle-placa', reg.placa_vehiculo);
+    setTxt('detalle-persona', reg.persona_que_ingresa);
+    setTxt('detalle-cedula', reg.cedula_conductor ? `CC. ${reg.cedula_conductor}` : '');
+    
+    const cli = catalogos.clientes.find(c => c.id == reg.cliente_id);
+    const sit = catalogos.sites.find(s => s.id == reg.site_id);
+    setTxt('detalle-sede', (cli?.customername || '') + ' - ' + (sit?.sitename || ''));
+
+    const dateOpt = { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute:'2-digit' };
+    setTxt('detalle-fecha-in', new Date(reg.datetime || reg.fecha_ingreso).toLocaleString('es-CO', dateOpt));
+    setTxt('detalle-obs-in', reg.observaciones_ingreso);
+
+    const img = document.getElementById('detalle-foto');
+    const ph = document.getElementById('detalle-foto-placeholder');
+    
+    if(reg.registro_fotografico) {
+        img.src = obtenerUrlImagen(reg.registro_fotografico); 
+        img.classList.remove('hidden');
+        ph.classList.add('hidden');
+    } else {
+        img.classList.add('hidden');
+        ph.classList.remove('hidden');
+    }
+
+    const panelAccion = document.getElementById('panel-accion-salida');
+    const wrapperSalidaInfo = document.getElementById('wrapper-salida-info');
+    const wrapperObsSalida = document.getElementById('wrapper-obs-salida');
+    const badge = document.getElementById('detalle-estado');
+
+    if (reg.estado === 'ACTIVO') {
+        panelAccion.classList.remove('hidden');
+        wrapperSalidaInfo.classList.add('hidden');
+        wrapperObsSalida.classList.add('hidden');
+        document.getElementById('obs-salida-unificado').value = '';
+
+        badge.innerText = "EN SITIO";
+        badge.className = "px-3 py-1 rounded-lg text-xs font-black uppercase shadow-sm bg-green-100 text-green-700";
+    } else {
+        panelAccion.classList.add('hidden');
+        wrapperSalidaInfo.classList.remove('hidden');
+        wrapperObsSalida.classList.remove('hidden');
+        
+        setTxt('detalle-fecha-out', reg.fecha_salida ? new Date(reg.fecha_salida).toLocaleString('es-CO', dateOpt) : '---');
+        setTxt('detalle-obs-out', reg.observaciones_salida);
+        
+        if(reg.fecha_salida && reg.datetime) {
+            const diff = new Date(reg.fecha_salida) - new Date(reg.datetime);
+            const hrs = Math.floor(diff / 3600000);
+            const mins = Math.floor((diff % 3600000) / 60000);
+            setTxt('detalle-duracion', `${hrs}h ${mins}m`);
+        }
+
+        badge.innerText = "FINALIZADO";
+        badge.className = "px-3 py-1 rounded-lg text-xs font-black uppercase shadow-sm bg-gray-200 text-gray-500";
+    }
+
+    const nav = document.getElementById('bottom-nav');
+    if(nav) nav.style.setProperty('display', 'none', 'important');
+    
+    document.querySelectorAll('.fab-group').forEach(f => f.style.setProperty('display', 'none', 'important'));
+    document.getElementById('modal-detalle').classList.remove('hidden');
+};
+
+window.confirmarSalidaUnificada = function() {
+    if (!vehiculoSeleccionadoId) return;
+    
+    const obs = document.getElementById('obs-salida-unificado').value;
+    const oficialSalida = document.getElementById('f-ods').value; 
+    
+    agregarACola('UPDATE', { 
+        id: vehiculoSeleccionadoId, 
+        obs: obs,
+        oficial_reporte_salida: oficialSalida
+    });
+    
+    mostrarToast(_T('exitSuccess'), _T('vehRemoved'), "success");
+    cerrarModal('modal-detalle');
+};
+
+    window.abrirModalSalida = function(id) {
+        const r = vehiculosData.find(x => String(x.id) === String(id));
+        if(!r) return;
+        salidaPendienteId = id;
+        
+        document.getElementById('salida-placa').innerText = r.placa_vehiculo;
+        document.getElementById('salida-persona').innerText = r.persona_que_ingresa;
+        document.getElementById('salida-cedula').innerText = `CC: ${r.cedula_conductor || '---'}`;
+        document.getElementById('salida-obs-in').innerText = r.observaciones_ingreso || 'Sin observaciones de entrada.';
+        
+        document.getElementById('salida-foto').src = obtenerUrlImagen(r.registro_fotografico);
+        document.getElementById('modal-obs').value = ''; 
+        
+        document.getElementById('modal-salida').classList.remove('hidden');
+    }
+
+    window.cerrarModal = function(id) {
+    document.getElementById(id).classList.add('hidden');
+
+    if (window.innerWidth < 768) {
+        const nav = document.getElementById('bottom-nav');
+        if (nav) {
+            nav.style.setProperty('display', 'flex', 'important');
+        }
+
+        const btnActivo = document.querySelector('.bottom-nav-item.active');
+        const vistaActual = btnActivo ? btnActivo.getAttribute('data-target') : 'inicio';
+        
+        const fabId = 'fab-group-' + vistaActual;
+        const fab = document.getElementById(fabId);
+        if (fab) {
+            fab.style.setProperty('display', 'flex', 'important');
+        }
+    }
+};
+    
+    window.cancelarFormulario = function() {
+        const usuarioActual = document.getElementById('f-ods').value;
+        document.getElementById('form-ingreso').reset();
+        
+        if(usuarioActual && usuarioActual !== 'Detectando...') {
+            document.getElementById('f-ods').value = usuarioActual;
+        } else {
+            detectarUsuario();
+        }
+
+        fotoBase64 = "";
+        document.getElementById('preview-foto').classList.add('hidden');
+        document.getElementById('placeholder-foto').classList.remove('hidden');
+        document.querySelectorAll('.btn-tipo').forEach(b => b.classList.remove('selected'));
+        
+        const lastCli = localStorage.getItem('G4S_LAST_CLIENT_ID');
+        if(lastCli) document.getElementById('f-cliente').value = lastCli;
+        
+        document.getElementById('div-otro-vehiculo').classList.add('hidden');
+
+        navegar('inicio');
+    }
+    
+    window.obtenerGPS = function() { if(navigator.geolocation) navigator.geolocation.getCurrentPosition(p => document.getElementById('f-gps').value = `${p.coords.latitude},${p.coords.longitude}`); }
+    
+   window.iniciarEscanerBusqueda = function(target) {
+    inputDestinoEscaneo = target;
+    document.getElementById('scanner-container').classList.remove('hidden');
+    
+    html5QrCode = new Html5Qrcode("reader");
+    html5QrCode.start({facingMode: "environment"}, {fps: 10, qrbox: 250}, (txt) => {
+        detenerEscaner();
+
+        if (target === 'f-qr') {
+            let placaExtraida = "";
+            let tipoVehiculoSelect = "";
+            let conductorExtraido = "";
+            let cedulaExtraida = "";
+            let observacionesExtraidas = "";
+
+            const regexTipo = /(Moto|Carro|Automovil|Bicicleta)/i;
+            const matchTipo = txt.match(regexTipo);
+
+            if (matchTipo) {
+                const tipoVehiculoOriginal = matchTipo[0];
+                const partes = txt.split(tipoVehiculoOriginal);
+                
+                placaExtraida = partes[0].replace(/\s/g, '').toUpperCase();
+                
+                const tipoUpper = tipoVehiculoOriginal.toUpperCase();
+                if (tipoUpper === 'CARRO' || tipoUpper === 'AUTOMOVIL') tipoVehiculoSelect = 'AUTOMOVIL';
+                else if (tipoUpper === 'MOTO') tipoVehiculoSelect = 'MOTO';
+                else if (tipoUpper === 'BICICLETA' || tipoUpper === 'BICI') tipoVehiculoSelect = 'BICICLETA';
+                else tipoVehiculoSelect = 'OTRO';
+
+                let restoInfo = partes.slice(1).join('').trim().toUpperCase();
+
+                const matchCedula = restoInfo.match(/(\d{7,12})$/);
+                if (matchCedula) {
+                    cedulaExtraida = matchCedula[0];
+                    restoInfo = restoInfo.replace(cedulaExtraida, '').trim(); 
+                }
+
+                const matchExtra = restoInfo.match(/(LUNES|MARTES|MIERCOLES|JUEVES|VIERNES|SABADO|DOMINGO|GERENTE|DIRECTOR|ANALISTA|COORDINADOR|JEFE|AUXILIAR).*/i);
+                
+                if (matchExtra) {
+                    observacionesExtraidas = matchExtra[0]; 
+                    conductorExtraido = restoInfo.replace(observacionesExtraidas, '').trim(); 
+                } else {
+                    conductorExtraido = restoInfo;
+                    observacionesExtraidas = "Leído del QR";
+                }
+
+            } else {
+                const placaMatch = txt.match(/^([A-Z0-9]{3}\s?[A-Z0-9]{2,3})/i);
+                if (placaMatch) {
+                    placaExtraida = placaMatch[0].replace(/\s/g, '').toUpperCase();
+                    let resto = txt.replace(placaMatch[0], '').trim().toUpperCase();
+                    
+                    const matchCedula = resto.match(/(\d{7,12})$/);
+                    if (matchCedula) {
+                        cedulaExtraida = matchCedula[0];
+                        resto = resto.replace(cedulaExtraida, '').trim();
+                    }
+                    conductorExtraido = resto;
+                } else {
+                    conductorExtraido = txt.toUpperCase();
+                }
+            }
+
+            if (placaExtraida) document.getElementById('f-placa').value = placaExtraida;
+            if (conductorExtraido) document.getElementById('f-persona').value = conductorExtraido;
+            if (cedulaExtraida) document.getElementById('f-cedula').value = cedulaExtraida;
+            if (observacionesExtraidas) document.getElementById('f-obs').value = observacionesExtraidas;
+
+            if (tipoVehiculoSelect) {
+                document.getElementById('f-tipo').value = tipoVehiculoSelect;
+                document.querySelectorAll('.btn-tipo').forEach(b => b.classList.remove('selected'));
+                const btnTipo = document.querySelector(`.btn-tipo[data-val="${tipoVehiculoSelect}"]`);
+                if (btnTipo) btnTipo.classList.add('selected');
+            }
+
+            document.getElementById('f-qr').value = ''; 
+            
+            mostrarToast(_T('success'), _T('infoExtracted'), 'success');
+            
+            if (placaExtraida) autocompletar('PLACA', placaExtraida);
+            
+        } 
+        else {
+            const el = document.getElementById(target);
+            el.value = txt;
+            if (target === 'globalMobileSearch' || target === 'filtroTablaDesktop') {
+                if (target === 'filtroTablaDesktop') filtrarTabla('tabla-body', 'filtroTablaDesktop');
+                else manejarBusquedaGlobal(txt);
+            }
+        }
+    });
+}
+    window.detenerEscaner = () => { if(html5QrCode) html5QrCode.stop().then(()=>html5QrCode.clear()); document.getElementById('scanner-container').classList.add('hidden'); }
+
+    window.autocompletar = function(tipo, valor) {
+        if(!valor || valor.length < 3) return;
+        
+        const termino = valor.trim().toUpperCase();
+        
+        if (tipo === 'PLACA' || tipo === 'QR') {
+            const activoEnSitio = vehiculosData.find(v => 
+                (v.placa_vehiculo || '').trim().toUpperCase() === termino && 
+                v.estado === 'ACTIVO'
+            );
+
+            if (activoEnSitio) {
+                mostrarAlertaDuplicado(termino, activoEnSitio.id);
+                return;
+            }
+        }
+        
+        const match = vehiculosData.find(x => 
+            (x.placa_vehiculo && x.placa_vehiculo.toUpperCase() === termino) || 
+            (x.uuid && x.uuid.toUpperCase() === termino)
+        );
+
+        if(match) {
+            if(tipo !== 'PLACA') document.getElementById('f-placa').value = match.placa_vehiculo || '';
+            if(tipo !== 'QR') document.getElementById('f-qr').value = match.uuid || '';
+            
+            document.getElementById('f-cedula').value = match.cedula_conductor || '';
+            document.getElementById('f-persona').value = match.persona_que_ingresa || '';
+            
+            if(match.tipo_vehiculo) {
+                document.getElementById('f-tipo').value = match.tipo_vehiculo;
+                const btn = document.querySelector(`.btn-tipo[data-val="${match.tipo_vehiculo}"]`);
+                if(btn) seleccionarTipo(match.tipo_vehiculo, btn);
+                
+                if (match.tipo_vehiculo === 'OTRO') {
+                     document.getElementById('f-otro-vehiculo').value = match.otro_vehiculo || '';
+                }
+            }
+            
+            mostrarToast(_T('info'), _T('dataPreloaded'), 'success');
+        }
+    }
+
+    window.mostrarToast = function(title, msg, type) {
+        const t = document.getElementById('modal-toast');
+        document.getElementById('toast-title').innerText = title;
+        document.getElementById('toast-msg').innerText = msg;
+        document.getElementById('toast-icon').className = `material-icons ${type==='error'?'text-red-500':'text-green-400'}`;
+        document.getElementById('toast-icon').innerText = type==='error' ? 'error' : 'check_circle';
+        t.classList.remove('hidden', 'opacity-0', 'translate-y-10');
+        setTimeout(()=> t.classList.add('opacity-0', 'translate-y-10'), 3000);
+        setTimeout(()=> t.classList.add('hidden'), 3300);
+    }
+
+    function actualizarUICola() {
+        const bar = document.getElementById('sync-status-bar');
+        bar.classList.toggle('hidden', colaSincronizacion.length === 0);
+        document.getElementById('sync-count').innerText = colaSincronizacion.length;
+    }
+
+    function agregarACola(tipo, payload) {
+        colaSincronizacion.push({id:Date.now(), tipo, payload});
+        localStorage.setItem('G4S_SYNC_QUEUE_VEH', JSON.stringify(colaSincronizacion));
+        actualizarUICola();
+        if(navigator.onLine) procesarColaSincronizacion();
+    }
+
+function base64ToBlob(base64, mimeType = 'image/jpeg') {
+    const byteString = atob(base64.split(',')[1]);
+    const ab = new ArrayBuffer(byteString.length);
+    const ia = new Uint8Array(ab);
+    for (let i = 0; i < byteString.length; i++) {
+        ia[i] = byteString.charCodeAt(i);
+    }
+    return new Blob([ab], { type: mimeType });
+}
+
+async function obtenerCsrfToken() {
+    if (typeof _sc_globalCsrf !== 'undefined') return _sc_globalCsrf;
+    let tokenDOM = document.querySelector('input[name="_csrf"]')?.value;
+    if (tokenDOM) return tokenDOM;
+    try {
+        const res = await fetch('/auth/profile');
+        const txt = await res.text();
+        const match = txt.match(/name="_csrf"[^>]*value="([^"]+)"/i);
+        if (match && match[1]) return match[1];
+    } catch(e) {}
+    return ''; 
+}
+
+function obtenerUrlImagen(val) {
+    if (!val) return '';
+    if (typeof val === 'number' || (typeof val === 'string' && /^\d+$/.test(val.trim()))) {
+        return `/files/serve/${val}`;
+    } else if (typeof val === 'string') {
+        if (val.startsWith('data:image') || val.startsWith('http') || val.startsWith('/files/serve/')) {
+            return val;
+        } else {
+            return '/files/serve/' + val.replace(/^\/+/, '');
+        }
+    } else if (typeof val === 'object' && val !== null) {
+        if (val.id) return `/files/serve/${val.id}`;
+        else if (val.file) return `/files/serve/${val.file}`;
+    }
+    return '';
+}
+    
+    async function procesarColaSincronizacion() {
+    if(isSyncing || !colaSincronizacion.length) return;
+    isSyncing = true;
+    const item = colaSincronizacion[0];
+    let hasError = false;
+
+    try {
+        const csrfToken = await obtenerCsrfToken();
+
+        if(item.tipo === 'CREATE') {
+            let bodyData = { ...item.payload };
+
+            if (bodyData.registro_fotografico && typeof bodyData.registro_fotografico === 'string' && bodyData.registro_fotografico.startsWith('data:image')) {
+                const fileName = `foto_vehiculo_${Date.now()}.jpg`;
+                const blob = base64ToBlob(bodyData.registro_fotografico);
+                
+                const folderPath = 'colombia/apps/ap001'; 
+                
+                const fileData = new FormData();
+                fileData.append('file', blob, fileName);
+                fileData.append('min_role_read', '1');
+                fileData.append('folder', folderPath);
+
+                const uploadRes = await fetch('/files/upload', {
+                    method: 'POST',
+                    headers: { 
+                        'CSRF-Token': csrfToken,
+                        'Accept': 'application/json' 
+                    },
+                    body: fileData
+                });
+
+                if (uploadRes.ok) {
+                    bodyData.registro_fotografico = `${folderPath}/${fileName}`;
+                } else {
+                    delete bodyData.registro_fotografico; 
+                }
+            }
+
+            const resP = await fetch(API_ROUTES.VEHICULOS, {
+                method: 'POST', 
+                headers: {'Content-Type':'application/json', 'CSRF-Token': csrfToken}, 
+                body: JSON.stringify(bodyData)
+            });
+            
+            if(!resP.ok) throw new Error('Error guardando vehículo');
+
+        } else if(item.tipo === 'UPDATE') {
+            const url = `${API_ROUTES.VEHICULOS}/${item.payload.id}`;
+            const body = { 
+                estado: 'INACTIVO', 
+                observaciones_salida: item.payload.obs, 
+                fecha_salida: new Date().toISOString(), 
+                oficial_reporte_salida: item.payload.oficial_reporte_salida 
+            };
+            const resU = await fetch(url, { 
+                method: 'POST', 
+                headers: {'Content-Type':'application/json', 'CSRF-Token': csrfToken}, 
+                body: JSON.stringify(body) 
+            });
+            if(!resU.ok) throw new Error('Falló Salida');
+        }
+        
+        colaSincronizacion.shift();
+        localStorage.setItem('G4S_SYNC_QUEUE_VEH', JSON.stringify(colaSincronizacion));
+        await cargarDatosAPI();
+        
+    } catch(e) { 
+        console.error('Reintento pendiente:', e.message);
+        hasError = true; 
+    } finally { 
+        isSyncing = false; 
+        actualizarUICola(); 
+        if(colaSincronizacion.length && !hasError) {
+            setTimeout(procesarColaSincronizacion, 1000); 
+        }
+    }
+}
+
+    async function detectarUsuario() {
+        const f = document.getElementById('f-ods');
+        if(!f) return;
+        const emailAttr = f.getAttribute('data-server-email');
+        if(emailAttr && emailAttr.includes('@')) { 
+            f.value = emailAttr.toUpperCase(); 
+            currentUserEmail = emailAttr;
+            return; 
+        }
+        try {
+            const r = await fetch('/auth/profile');
+            if(r.ok) {
+                const txt = await r.text();
+                const m = txt.match(/name="email"[^>]*value="([^"]+)"/i);
+                if(m) {
+                    f.value = m[1].toUpperCase();
+                    currentUserEmail = m[1];
+                }
+            }
+        } catch(e){}
+    }
+
+    async function detectarIdiomaUsuario() {
+        await detectarUsuario();
+        if (!currentUserEmail) {
+            console.warn("No hay email para buscar idioma");
+            return;
+        }
+        try {
+            const response = await fetch(API_ROUTES.USERS);
+            if(!response.ok) throw new Error("API Users " + response.status);
+            
+            const data = await response.json();
+            const users = Array.isArray(data) ? data : (data.success || []);
+            const userRow = users.find(u => u.email && u.email.toLowerCase() === currentUserEmail.toLowerCase());
+            
+            if (userRow && userRow.language_settings) {
+                const lang = String(userRow.language_settings).trim().toLowerCase();
+                if(['es', 'en', 'pt'].includes(lang)) {
+                    currentLang = lang;
+                    console.log("Idioma cambiado a:", currentLang);
+                    updateInterfaceLanguage();
+                }
+            }
+        } catch (e) {
+            console.warn("Error detectando idioma", e);
+        }
+    }
+    
+    // ================= ZOOM LOGIC =================
+    window.abrirZoom = function(src) {
+        if(!src || src.includes('data:image/gif')) return; 
+        document.getElementById('zoom-img').src = src;
+        document.getElementById('modal-zoom').classList.remove('hidden');
+        currentZoom = 1;
+        aplicarZoom();
+    }
+    
+    window.zoomImagen = function(delta) {
+        currentZoom += delta;
+        if(currentZoom < 1) currentZoom = 1;
+        if(currentZoom > 5) currentZoom = 5;
+        aplicarZoom();
+    }
+    
+    window.aplicarZoom = function() {
+        const img = document.getElementById('zoom-img');
+        img.style.width = (currentZoom * 100) + '%';
+        if(currentZoom === 1) {
+             img.style.width = '100%';
+             img.style.height = '100%';
+             img.style.objectFit = 'contain';
+        } else {
+             img.style.height = 'auto';
+             img.style.objectFit = 'cover';
+        }
+    }
+
+    window.focoBusqueda = (id) => { 
+        const el = document.getElementById(id);
+        if(el) {
+            setTimeout(() => el.focus(), 100);
+        }
+    }
+}
+</script>
